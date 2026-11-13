@@ -23,6 +23,9 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /src/build/rose /usr/local/bin/rose
+COPY --from=builder /src/build/rose_server /usr/local/bin/rose_server
+COPY --from=builder /src/build/rose_client /usr/local/bin/rose_client
+
 
 ENTRYPOINT ["/usr/local/bin/rose"]
 CMD ["--help"]
