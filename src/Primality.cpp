@@ -210,6 +210,7 @@ std::expected<BigInt, Error> GeneratePrimeInInterval( const BigInt& low, const B
 
     if ( high < low ) return std::unexpected( Error::InvalidInterval );
     if ( high < BigInt( 2 ) ) return std::unexpected( Error::InvalidInterval );
+    if ( high < low || high < BigInt( 3 ) ) return std::unexpected( Error::InvalidInterval );
 
     for ( size_t attempt = 0; attempt < kMaxAttempts; ++attempt ) {
 

@@ -280,6 +280,8 @@ std::expected<std::string, Error> SecureChannel::Open( std::string_view payload 
         return std::unexpected( Error::SignatureInvalid );
     }
 
+    if ( seq == UINT64_MAX ) return std::unexpected( Error::ReplayDetected );
+
     receiveSeq = seq + 1;
     return Keystream( key, receiveDirection, seq, *cipher );
 }

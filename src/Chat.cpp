@@ -67,6 +67,7 @@ int RunChat( int fd, FrameReader& reader, SecureChannel& channel, const ChatOpti
         fds[1].events = POLLIN;
 
         if ( poll( fds, 2, -1 ) < 0 ) {
+            if ( errno == EINTR ) break;
             std::perror( "poll" );
             return 1;
         }

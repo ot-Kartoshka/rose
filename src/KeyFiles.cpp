@@ -21,7 +21,9 @@ static std::expected<std::map<std::string, BigInt>, Error> ReadFields( std::stri
         if ( eq == std::string::npos ) continue;
 
         std::string name = line.substr( 0, eq );
-        name.erase( name.find_last_not_of( " \t" ) + 1 );
+        size_t first = name.find_first_not_of( " \t" );
+        if ( first == std::string::npos ) continue;
+        name = name.substr( first, name.find_last_not_of( " \t" ) - first + 1 );
 
         auto value = BigInt::FromHex( line.substr( eq + 1 ) );
         if ( !value ) return std::unexpected( Error::InvalidKey );
@@ -64,7 +66,10 @@ std::expected<PublicKey, Error> LoadPublicKey( std::string_view path ) {
 
     if ( !fields->contains( "n" ) || !fields->contains( "e" ) ) return std::unexpected( Error::InvalidKey );
 
-    return PublicKey{ fields->at( "n" ), fields->at( "e" ) };
+    PublicKey key{ fields->at( "n" ), fields->at( "e" ) };
+    if ( key.n < BigInt( 3 ) || key.e < BigInt( 2 ) ) return std::unexpected( Error::InvalidKey );
+
+    return key;
 }
 
 std::expected<PrivateKey, Error> LoadPrivateKey( std::string_view path ) {
@@ -75,7 +80,11 @@ std::expected<PrivateKey, Error> LoadPrivateKey( std::string_view path ) {
     if ( !fields->contains( "d" ) || !fields->contains( "p" ) || !fields->contains( "q" ) )
         return std::unexpected( Error::InvalidKey );
 
-    return PrivateKey{ fields->at( "d" ), fields->at( "p" ), fields->at( "q" ) };
+    PrivateKey key{ fields->at( "d" ), fields->at( "p" ), fields->at( "q" ) };
+    if ( key.d.IsZero() || key.p < BigInt( 3 ) || key.q < BigInt( 3 ) || key.p == key.q )
+        return std::unexpected( Error::InvalidKey );
+
+    return key;
 }
 
 std::expected<KeyPair, Error> LoadOrCreateKeyPair( std::string_view directory, std::string_view name, BbsGenerator& rng,

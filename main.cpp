@@ -849,6 +849,10 @@ static void print_help( const std::string& prog ) {
         "  -b, --benchmark  Порівняння швидкості та перевірка датчика",
         "  -h, --help       Ця довідка",
         "",
+        "СТЕНД (ЧАТ):",
+        "  rose_server --port 4433 [--step] [--once] Запуск сервера",
+        "  rose_client --host АДРЕСА --port 4433     Запуск клієнта",
+        "",
         "ПРИКЛАДИ:",
         "  " + prog + " --demo --seed 42",
         "  " + prog + " --demo --bits 512 --random-e --show-rejected",
@@ -856,6 +860,11 @@ static void print_help( const std::string& prog ) {
         "  " + prog + " --primality 170141183460469231731687303715884105727",
         "  " + prog + " --keygen keys",
         "  " + prog + " --encrypt keys/B.pub 1F2E3D",
+        "",
+        "ПРИКЛАД СТЕНДУ (FOR DOCKER):",
+        "  docker run --rm -it -p 4433:4433 --entrypoint /usr/local/bin/rose_server otkartoshka/rose",
+        "  docker run --rm -it --entrypoint /usr/local/bin/rose_client otkartoshka/rose --host host.docker.internal --port 4433",
+
 
     };
 

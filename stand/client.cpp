@@ -5,6 +5,7 @@
 #include <iostream>
 #include <optional>
 #include <print>
+#include <stdexcept>
 #include <string>
 
 #include "Chat.hpp"
@@ -38,32 +39,43 @@ int main( int argc, char** argv ) {
     std::optional<uint64_t> seed;
     bool step = false;
 
-    for ( int i = 1; i < argc; ++i ) {
+    try {
+        for ( int i = 1; i < argc; ++i ) {
 
-        const std::string arg = argv[i];
-        auto next = [&]() -> std::string { return ( i + 1 < argc ) ? argv[++i] : std::string{}; };
+            const std::string arg = argv[i];
+            auto next = [&]() -> std::string {
+                if ( i + 1 >= argc ) throw std::invalid_argument( "missing value" );
+                return argv[++i];
+            };
 
-        if ( arg == "--host" )
-            host = next();
-        else if ( arg == "--port" )
-            port = std::stoi( next() );
-        else if ( arg == "--keys" )
-            keysDir = next();
-        else if ( arg == "--bits" )
-            bits = static_cast<size_t>( std::stoul( next() ) );
-        else if ( arg == "--seed" )
-            seed = std::stoull( next() );
-        else if ( arg == "--step" )
-            step = true;
-        else if ( arg == "--help" ) {
-            PrintUsage( argv[0] );
-            return 0;
-        } else {
-            PrintUsage( argv[0] );
-            return 1;
+            if ( arg == "--host" )
+                host = next();
+            else if ( arg == "--port" )
+                port = std::stoi( next() );
+            else if ( arg == "--keys" )
+                keysDir = next();
+            else if ( arg == "--bits" ) {
+                const std::string val = next();
+                if ( !val.empty() && val[0] == '-' ) throw std::invalid_argument( "negative" );
+                bits = static_cast<size_t>( std::stoul( val ) );
+            } else if ( arg == "--seed" ) {
+                const std::string val = next();
+                if ( !val.empty() && val[0] == '-' ) throw std::invalid_argument( "negative" );
+                seed = std::stoull( val );
+            } else if ( arg == "--step" )
+                step = true;
+            else if ( arg == "--help" ) {
+                PrintUsage( argv[0] );
+                return 0;
+            } else {
+                PrintUsage( argv[0] );
+                return 1;
+            }
         }
+    } catch ( const std::exception& ) {
+        PrintUsage( argv[0] );
+        return 1;
     }
-
     if ( bits < 32 || port <= 0 || port > 65535 ) {
         PrintUsage( argv[0] );
         return 1;
@@ -138,6 +150,5 @@ int main( int argc, char** argv ) {
     RunChat( fd, reader, channel, options );
 
     CloseSocket( fd );
-    std::println( "[Client] Сеанс завершено." );
     return 0;
 }
